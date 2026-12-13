@@ -28,7 +28,7 @@ jobs:
         run: |
           tag=$(python3 scripts/update_ansi.py)
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: steps.release.outputs.tag || github.event_name == 'workflow_dispatch'
         with:
           name: ansi-formula
@@ -51,7 +51,7 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: ansi-formula
           path: Formula
