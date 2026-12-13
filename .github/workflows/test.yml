@@ -1,0 +1,68 @@
+name: Test ansi
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      candidate:
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: macos-latest
+    timeout-minutes: 12
+    env:
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        if: inputs.candidate
+        with:
+          name: ansi-formula
+          path: Formula
+      - name: Install from the public tap
+        if: github.ref == 'refs/heads/main' && !inputs.candidate
+        run: |
+          brew install rlouf/tap/ansi
+          brew test rlouf/tap/ansi
+          brew uninstall rlouf/tap/ansi
+      - name: Upgrade from ansi 0.9.0 to the checked-out formula
+        run: |
+          test "$(uname -m)" = arm64
+          brew tap rlouf/tap
+          formula="$(brew --repository rlouf/tap)/Formula/ansi.rb"
+          sed -E \
+            -e 's|^  url .*|  url "https://github.com/rlouf/ansi/releases/download/v0.9.0/ansi-0.9.0-aarch64-apple-darwin.tar.gz"|' \
+            -e 's|^  sha256 .*|  sha256 "e7507f720246a0b3413d8aa129fa7c32fcc3321e22693aa0953f79221e8f19af"|' \
+            Formula/ansi.rb > "$formula"
+          brew install rlouf/tap/ansi
+          test "$(ansi --version)" = "ansi 0.9.0"
+          cp Formula/ansi.rb "$formula"
+          brew upgrade rlouf/tap/ansi
+          brew test rlouf/tap/ansi
+          command -v vfkit
+          prefix="$(brew --prefix rlouf/tap/ansi)"
+          test -s "$prefix/etc/bash_completion.d/ansi"
+          test -s "$prefix/share/zsh/site-functions/_ansi"
+          test -s "$prefix/share/fish/vendor_completions.d/ansi.fish"
+      - name: Start a session with a local model fixture
+        run: |
+          if [[ "$(sysctl -n kern.hv_support 2>/dev/null || true)" != 1 ]]; then
+            echo "No nested virtualization. Skipping VM boot for this turn."
+            export ANSI_SHELL_CONTROLLER=/usr/bin/false
+          fi
+          python3 tests/session.py
+      - name: Verify removal
+        run: |
+          brew uninstall rlouf/tap/ansi
+          test ! -e "$(brew --prefix)/bin/ansi"
+          test ! -e "$(brew --prefix)/bin/ansi-acp"
