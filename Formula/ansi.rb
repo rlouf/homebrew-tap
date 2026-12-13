@@ -13,7 +13,7 @@ class Ansi < Formula
     # The frontends and runtime resolve their helpers beside the running executable.
     libexec.install "ansi", "ansi-acp", "ansi-runtime", "ansi-shell-guest"
     bin.write_exec_script libexec/"ansi", libexec/"ansi-acp"
-    generate_completions_from_executable(bin/"ansi", "completions")
+    generate_completions_from_executable(libexec/"ansi", "completions")
   end
 
   def caveats
