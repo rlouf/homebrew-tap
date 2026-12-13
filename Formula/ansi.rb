@@ -18,8 +18,8 @@ class Ansi < Formula
 
   def caveats
     <<~EOS
-      After upgrading, run `ansi runtime restart` to switch a running runtime
-      to the new version. Run `ansi doctor` to check your setup.
+      Run `ansi doctor` to check your setup. After upgrading, finish any active
+      work and run `ansi runtime restart` to use the new version.
     EOS
   end
 

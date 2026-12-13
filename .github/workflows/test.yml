@@ -24,6 +24,8 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Test release selection and checksum validation
+        run: python3 -m unittest discover -s tests
       - uses: actions/download-artifact@v4
         if: inputs.candidate
         with:
@@ -63,6 +65,7 @@ jobs:
           python3 tests/session.py
       - name: Verify removal
         run: |
-          brew uninstall rlouf/tap/ansi
+          brew uninstall --force rlouf/tap/ansi
+          test ! -d "$(brew --cellar)/ansi"
           test ! -e "$(brew --prefix)/bin/ansi"
           test ! -e "$(brew --prefix)/bin/ansi-acp"
