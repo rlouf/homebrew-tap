@@ -57,9 +57,9 @@ jobs:
           prefix="$(brew --prefix rlouf/tap/ansi)"
           for binary in ansi ansi-acp ansi-runtime; do
             codesign --verify "$prefix/libexec/$binary"
-            lipo -verify_arch arm64 "$prefix/libexec/$binary"
+            lipo "$prefix/libexec/$binary" -verify_arch arm64
           done
-          file "$prefix/libexec/ansi-shell-guest" | grep -E 'ELF 64-bit .*aarch64'
+          file "$prefix/libexec/ansi-shell-guest" | grep -Ei 'ELF 64-bit .*(aarch64|arm64)'
           test -s "$prefix/etc/bash_completion.d/ansi"
           test -s "$prefix/share/zsh/site-functions/_ansi"
           test -s "$prefix/share/fish/vendor_completions.d/ansi.fish"
