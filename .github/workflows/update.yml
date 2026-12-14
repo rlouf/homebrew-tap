@@ -1,8 +1,6 @@
 name: Update ansi
 
 on:
-  schedule:
-    - cron: "23 * * * *"
   workflow_dispatch:
 
 concurrency: update-ansi
@@ -29,7 +27,6 @@ jobs:
           tag=$(python3 scripts/update_ansi.py)
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v7
-        if: steps.release.outputs.tag || github.event_name == 'workflow_dispatch'
         with:
           name: ansi-formula
           path: Formula/ansi.rb
@@ -37,7 +34,6 @@ jobs:
 
   test:
     needs: check
-    if: needs.check.outputs.tag || github.event_name == 'workflow_dispatch'
     uses: ./.github/workflows/test.yml
     with:
       candidate: true
