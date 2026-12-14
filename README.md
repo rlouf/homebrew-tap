@@ -28,13 +28,17 @@ other platforms and your first session.
 
 ## Updating the formula
 
-[Update ansi](https://github.com/rlouf/homebrew-tap/actions/workflows/update.yml)
-checks the [latest stable release](https://github.com/rlouf/ansi/releases/latest)
-hourly. You can also run the workflow manually on `main`. It checks the
-Apple Silicon archive’s published checksum against GitHub’s SHA-256 digest.
-Homebrew then verifies the download and tests the upgrade on an Apple Silicon
-runner. Only the publishing job can write to the tap. It commits the tested
-formula when the release is newer.
+After publishing a stable release, the
+[ansi release workflow](https://github.com/rlouf/ansi/actions/workflows/release.yml)
+starts [Update ansi](https://github.com/rlouf/homebrew-tap/actions/workflows/update.yml)
+on `main`. The tap reads the [latest stable release](https://github.com/rlouf/ansi/releases/latest)
+and checks the Apple Silicon archive’s published checksum against GitHub’s
+SHA-256 digest. Homebrew verifies the download and tests the upgrade on an
+Apple Silicon runner. Only the publishing job can write to the tap. It
+commits the tested formula when the release is newer.
+
+If a trigger is missed or an update fails, run **Update ansi** manually
+on `main` to retry with the existing release assets.
 
 If a release is replaced in place, the workflow stops for manual review.
 Prefer a new version so that `brew upgrade` picks up the change.
