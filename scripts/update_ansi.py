@@ -1,12 +1,12 @@
-"""Pin the Apple Silicon formula to the latest stable rlouf/ansi release."""
+"""Pin an Apple Silicon formula to its latest stable GitHub release."""
 
+import argparse
 import json
 from pathlib import Path
 import re
 import subprocess
 
-REPO = "rlouf/ansi"
-FORMULA = Path("Formula/ansi.rb")
+FORMULAS = ("ansi", "ansi-coworker")
 VERSION = r"[0-9]+\.[0-9]+\.[0-9]+"
 SHA256 = r"[0-9a-f]{64}"
 
@@ -15,7 +15,8 @@ def gh(*args):
     return subprocess.check_output(["gh", *args], text=True)
 
 
-def updated_formula(formula, release):
+def updated_formula(formula, release, name="ansi"):
+    repo = f"rlouf/{name}"
     tag = release["tag_name"]
     if release["draft"] or release["prerelease"] or not re.fullmatch("v" + VERSION, tag):
         return formula
@@ -25,7 +26,7 @@ def updated_formula(formula, release):
     if tuple(map(int, version.split("."))) < tuple(map(int, current.split("."))):
         return formula
 
-    archive = f"ansi-{version}-aarch64-apple-darwin.tar.gz"
+    archive = f"{name}-{version}-aarch64-apple-darwin.tar.gz"
     assets = {asset["name"]: asset for asset in release["assets"]}
     digest = assets[archive]["digest"]
     if not digest or not re.fullmatch(f"sha256:{SHA256}", digest):
@@ -36,12 +37,12 @@ def updated_formula(formula, release):
             raise ValueError(f"{tag} has changed since publication. Review it manually.")
         return formula
 
-    checksum = gh("release", "download", tag, "--repo", REPO,
+    checksum = gh("release", "download", tag, "--repo", repo,
                   "--pattern", archive + ".sha256", "--output", "-")
     if checksum.split() != [sha, archive]:
         raise ValueError(f"Published checksum does not match GitHub's digest for {archive}")
 
-    url = f"https://github.com/{REPO}/releases/download/{tag}/{archive}"
+    url = f"https://github.com/{repo}/releases/download/{tag}/{archive}"
     updated, count = re.subn(
         rf'^  url "[^"]+"\n  sha256 "{SHA256}"$',
         f'  url "{url}"\n  sha256 "{sha}"', formula, flags=re.MULTILINE,
@@ -52,9 +53,13 @@ def updated_formula(formula, release):
 
 
 if __name__ == "__main__":
-    release = json.loads(gh("api", f"repos/{REPO}/releases/latest"))
-    original = FORMULA.read_text()
-    updated = updated_formula(original, release)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("formula", choices=FORMULAS, nargs="?", default="ansi")
+    name = parser.parse_args().formula
+    release = json.loads(gh("api", f"repos/rlouf/{name}/releases/latest"))
+    path = Path(f"Formula/{name}.rb")
+    original = path.read_text()
+    updated = updated_formula(original, release, name)
     if updated != original:
-        FORMULA.write_text(updated)
+        path.write_text(updated)
         print(release["tag_name"])

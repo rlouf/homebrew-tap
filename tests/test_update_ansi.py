@@ -42,3 +42,20 @@ class UpdateAnsi(TestCase):
     def test_replaced_release_needs_review(self):
         with self.assertRaisesRegex(ValueError, "changed since publication"):
             updated_formula(self.old.replace("0.9.0", "0.10.0"), self.release)
+
+    @patch("scripts.update_ansi.gh")
+    def test_coworker_uses_its_own_archive_and_repository(self, gh):
+        old = self.old.replace("rlouf/ansi/", "rlouf/ansi-coworker/").replace(
+            "/ansi-0.", "/ansi-coworker-0."
+        )
+        with self.assertRaises(KeyError):
+            updated_formula(old, self.release, "ansi-coworker")
+        archive = self.archive.replace("ansi-", "ansi-coworker-")
+        self.release["assets"][0]["name"] = archive
+        gh.return_value = f"{self.sha}  {archive}\n"
+        new = updated_formula(old, self.release, "ansi-coworker")
+        self.assertIn(f"rlouf/ansi-coworker/releases/download/v0.10.0/{archive}", new)
+        self.assertEqual(updated_formula(new, self.release, "ansi-coworker"), new)
+        gh.assert_called_once_with("release", "download", "v0.10.0", "--repo",
+                                   "rlouf/ansi-coworker", "--pattern",
+                                   archive + ".sha256", "--output", "-")

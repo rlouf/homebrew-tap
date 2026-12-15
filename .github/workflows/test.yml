@@ -1,4 +1,4 @@
-name: Test ansi
+name: Test formulas
 
 on:
   push:
@@ -29,11 +29,14 @@ jobs:
       - uses: actions/download-artifact@v8
         if: inputs.candidate
         with:
-          name: ansi-formula
+          name: candidate-formula
           path: Formula
       - name: Install from the public tap
         if: github.ref == 'refs/heads/main' && !inputs.candidate
         run: |
+          brew install rlouf/tap/ansi-coworker
+          brew test rlouf/tap/ansi-coworker
+          brew uninstall rlouf/tap/ansi-coworker
           brew install rlouf/tap/ansi
           brew test rlouf/tap/ansi
           brew uninstall rlouf/tap/ansi
@@ -76,3 +79,5 @@ jobs:
           test ! -d "$(brew --cellar)/ansi"
           test ! -e "$(brew --prefix)/bin/ansi"
           test ! -e "$(brew --prefix)/bin/ansi-acp"
+      - name: Install and upgrade standalone Coworker without a public ansi command
+        run: tests/coworker.sh

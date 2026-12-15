@@ -26,22 +26,55 @@ To remove all installed versions, run `ansi runtime stop` followed by
 See the [quickstart](https://rlouf.github.io/ansi/reference/#quickstart) for
 other platforms and your first session.
 
-## Updating the formula
+## Install Coworker
 
-After publishing a stable release, the
-[ansi release workflow](https://github.com/rlouf/ansi/actions/workflows/release.yml)
-starts [Update ansi](https://github.com/rlouf/homebrew-tap/actions/workflows/update.yml)
-on `main`. The tap reads the [latest stable release](https://github.com/rlouf/ansi/releases/latest)
-and checks the Apple Silicon archive’s published checksum against GitHub’s
-SHA-256 digest. Homebrew verifies the download and tests the upgrade on an
-Apple Silicon runner. Only the publishing job can write to the tap. It
-commits the tested formula when the release is newer.
+[ansi-coworker](https://github.com/rlouf/ansi-coworker) runs a Linear and
+GitHub agent. The formula installs vfkit and a private copy of Python,
+ansi, the runtime and the guest helper. It exposes one command.
 
-If a trigger is missed or an update fails, run **Update ansi** manually
-on `main` to retry with the existing release assets.
+```sh
+brew install rlouf/tap/ansi-coworker
+ansi-coworker
+```
 
-If a release is replaced in place, the workflow stops for manual review.
-Prefer a new version so that `brew upgrade` picks up the change.
+With this tap already configured, `brew install ansi-coworker` also works.
+The command opens setup or your existing dashboard. You can install, upgrade
+and remove Coworker independently of the public `ansi` command.
+
+Let active work finish and stop the services before an upgrade.
+
+```sh
+ansi-coworker stop
+brew update
+brew upgrade rlouf/tap/ansi-coworker
+ansi-coworker start
+```
+
+Stopping a temporary Cloudflare tunnel expires the URL. In that case run
+`ansi-coworker` to renew it and update both Linear URLs and any GitHub webhook.
+See [setup and upgrades](https://github.com/rlouf/ansi-coworker/blob/main/docs/setup.md#switch-launchers-or-upgrade).
+
+## Updating a formula
+
+The [ansi](https://github.com/rlouf/ansi/actions/workflows/release.yml) and
+[Coworker](https://github.com/rlouf/ansi-coworker/actions/workflows/release.yml)
+release workflows can dispatch [Update formula](https://github.com/rlouf/homebrew-tap/actions/workflows/update.yml)
+on `main`. The default input is `ansi`. For Coworker, pass `formula=ansi-coworker`.
+Each repository needs its own `TAP_REPOSITORY_TOKEN` secret with Actions write
+access to this tap. Only the tap's publishing job writes formula commits.
+
+To retry without rebuilding the published assets, run one of these commands.
+
+```sh
+gh workflow run update.yml --repo rlouf/homebrew-tap --ref main -f formula=ansi
+gh workflow run update.yml --repo rlouf/homebrew-tap --ref main -f formula=ansi-coworker
+```
+
+The tap checks the latest stable Apple Silicon archive’s published checksum
+against GitHub’s SHA-256 digest. Homebrew verifies the download and tests
+the upgrade on an Apple Silicon runner. The workflow commits the tested
+formula when the release is newer. If an existing release changes in place,
+the workflow stops for manual review.
 
 ## Testing on a Mac
 
