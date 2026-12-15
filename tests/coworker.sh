@@ -11,6 +11,9 @@ if [[ ! -e "$formula" ]] || cmp -s "$formula" "$candidate"; then
     awk '{print} /^  url / {print "  version \"0.0.1\""}' "$candidate" > "$formula"
 fi
 
+# Short names require trust even when the tap is already present.
+# Limit trust on this disposable runner to the formula under test.
+brew trust --formula rlouf/tap/ansi-coworker
 brew install ansi-coworker
 old=$(cd "$(brew --prefix ansi-coworker)" && pwd -P)
 profile=$(mktemp -d /private/tmp/coworker-test.XXXXXXXX)

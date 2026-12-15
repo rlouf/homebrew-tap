@@ -37,9 +37,11 @@ brew install rlouf/tap/ansi-coworker
 ansi-coworker
 ```
 
-With this tap already configured, `brew install ansi-coworker` also works.
-The command opens setup or your existing dashboard. You can install, upgrade
-and remove Coworker independently of the public `ansi` command.
+The fully qualified name works on a fresh Homebrew installation.
+Use `brew install ansi-coworker` only if you already have this tap and
+Homebrew trusts the formula. Running `ansi-coworker` opens setup or your
+existing dashboard. You can install, upgrade and remove Coworker
+independently of the public `ansi` command.
 
 Let active work finish and stop the services before an upgrade.
 
