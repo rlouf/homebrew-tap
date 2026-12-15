@@ -1,8 +1,8 @@
 class Ansi < Formula
   desc "Run AI agents in isolated Linux workspaces with durable sessions"
   homepage "https://github.com/rlouf/ansi"
-  url "https://github.com/rlouf/ansi/releases/download/v0.10.1/ansi-0.10.1-aarch64-apple-darwin.tar.gz"
-  sha256 "2f269e8adbc2502594368a00ba20cade57f3533d166eba85b45001a0816f4af3"
+  url "https://github.com/rlouf/ansi/releases/download/v0.11.0/ansi-0.11.0-aarch64-apple-darwin.tar.gz"
+  sha256 "dd926c6906690fe2ecf3564efb3249f070e602ae7731a37ff966f968ff4b9cdf"
   license "Apache-2.0"
 
   depends_on arch: :arm64
