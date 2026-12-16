@@ -85,3 +85,21 @@ CI also runs `python3 tests/session.py` with a local model. On hosted runners
 without nested virtualization, that turn skips VM boot. To check the guest on
 an Apple Silicon Mac, start `ansi` in a scratch directory with a configured model
 and ask it to run `uname -s` in its shell. The guest should report `Linux`.
+
+## Install Assistant
+
+[ansi-assistant](https://github.com/rlouf/ansi-assistant) manages local
+Markdown agents, chat and routines on Apple Silicon macOS or Linux
+(x86-64 and ARM64). It includes a private Python and ansi runtime.
+
+```sh
+brew install rlouf/tap/ansi-assistant
+ansi-assistant --version
+ansi-assistant setup
+```
+
+Run setup from your project directory. Homebrew installs vfkit on macOS.
+Linux needs KVM and QEMU. On ARM64 Ubuntu also install ipxe-qemu.
+Use `ansi-assistant doctor` to check prerequisites. For upgrades, stop
+the live service or run `ansi-assistant disable-service` for a managed unit,
+then upgrade and rerun setup with the same project.
