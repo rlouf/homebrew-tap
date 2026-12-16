@@ -81,3 +81,11 @@ jobs:
           test ! -e "$(brew --prefix)/bin/ansi-acp"
       - name: Install and upgrade standalone Coworker without a public ansi command
         run: tests/coworker.sh
+      - name: Verify the standalone Assistant formula
+        run: |
+          tap="$(brew --repository rlouf/tap)"
+          cp Formula/ansi-assistant.rb "$tap/Formula/ansi-assistant.rb"
+          brew install rlouf/tap/ansi-assistant
+          brew test rlouf/tap/ansi-assistant
+          test ! -e "$(brew --prefix)/bin/ansi"
+          brew uninstall rlouf/tap/ansi-assistant
