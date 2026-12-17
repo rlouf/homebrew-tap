@@ -1,8 +1,8 @@
 class AnsiCoworker < Formula
   desc "Run an asynchronous AI coworker for Linear and GitHub"
   homepage "https://github.com/rlouf/ansi-coworker"
-  url "https://github.com/rlouf/ansi-coworker/releases/download/v0.2.2/ansi-coworker-0.2.2-aarch64-apple-darwin.tar.gz"
-  sha256 "d592fd0b207ddaab1d1bfe00dd8bfd4031e3206ef4ef20f50a255400823665bb"
+  url "https://github.com/rlouf/ansi-coworker/releases/download/v0.2.3/ansi-coworker-0.2.3-aarch64-apple-darwin.tar.gz"
+  sha256 "a92e1188908d319ddf289cc6367eae70ec123131c559ee8dc46b5674d71f80a6"
   license "Apache-2.0"
 
   depends_on arch: :arm64
